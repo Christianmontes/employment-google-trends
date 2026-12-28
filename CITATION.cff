@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the article and record the commit, MATLAB release, mode and seed of your replication."
+title: "Forecasting employment growth using Google Trends in MATLAB"
+type: software
+authors:
+  - name: "Employment replication contributors"
+repository-code: "https://github.com/Christianmontes/employment-google-trends"
+preferred-citation:
+  type: article
+  title: "In Search of a Job: Forecasting Employment Growth Using Google Trends"
+  authors:
+    - family-names: "Borup"
+      given-names: "Daniel"
+    - family-names: "Schütte"
+      given-names: "Erik Christian Montes"
+  journal: "Journal of Business & Economic Statistics"
+  year: 2022
+  volume: 40
+  issue: 1
+  start: 186
+  end: 200
+  doi: "10.1080/07350015.2020.1791133"

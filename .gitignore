@@ -1,0 +1,30 @@
+# Local study inputs and generated outputs
+/data/
+/Data/
+/runs/
+/results/
+/Results/
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.mat
+*.zip
+*.pdf
+
+# MATLAB and platform artifacts
+*.asv
+*.m~
+*.autosave
+*.fig
+*.mex*
+*.mlappinstall
+slprj/
+codegen/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env
+.env.*
