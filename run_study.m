@@ -1,8 +1,8 @@
 function results = run_study(options)
-%RUN_STUDY Replicate the monthly US employment forecasts in Borup and Schütte.
+%RUN_STUDY Forecast US employment growth from searches and economic indicators.
 %   RESULTS = run_study() runs eight specifications at h = 1, 3, 6, 9 and
 %   12 months. First run employment.fetchData or supply a local DataFolder.
-%   The default is the paper specification. No files are written unless
+%   The default follows Borup and Schütte (2022). No files are written unless
 %   OutputFolder is supplied. The caller's random stream is restored on exit.
 %
 %   Name-value options

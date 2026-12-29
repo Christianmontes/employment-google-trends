@@ -1,8 +1,8 @@
-# Paper and archive settings
+# Estimation settings and implementation notes
 
-The default configuration implements the forecasting rules described in [Borup and Schütte (2022)](https://doi.org/10.1080/07350015.2020.1791133). The public download and the article differ in several places. The [specification](../+employment/specification.m) makes these choices explicit. Historical replication remains possible with the [original bundle](https://www.dropbox.com/sh/mmvsr5180zkxrnn/AADLShYnHdxz0Y79v6O1naWta?dl=1).
+The default configuration implements the forecasting rules described in [Borup and Schütte (2022)](https://doi.org/10.1080/07350015.2020.1791133). Use [specification.m](../+employment/specification.m) to inspect the effective settings. The optional archive mode supports historical checks with the [original inputs](data.md). The [replication note](replication.md) documents the national estimates and the original calculations.
 
-## Choices that affect results
+## Estimator settings
 
 | Decision | Default `Mode="paper"` | Comparison `Mode="archive"` |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The default configuration implements the forecasting rules described in [Borup a
 | Threshold t statistics, footnote 17 | Newey–West with h − 1 lags. | Heteroskedasticity adjustment with zero lags. |
 | Complete subset regressions, Section 3.3 | Average models with three predictors plus a constant. | Average two-predictor models. The released helper counts the intercept-only model in position one, so position three corresponds to two slopes. |
 | Forest for `jobs`, Section 3.4 | 800 trees, as in the research driver. | Eight trees, as in the public single-query driver. |
-| Autoregressive order, Section 3 | BIC over orders one through four. | AIC as selected by the research driver. The public download contains the helper only. |
+| Autoregressive order, Section 3 | BIC over orders one through four. | AIC as in the 2020 driver. Both modes use monthly data through the forecast origin. See [AR timing](replication.md#autoregressive-benchmark). |
 | Diebold–Mariano statistic, Section 3.5 | Centered loss gains with Bartlett weights through lag h − 1. | Sample variance plus twice the unweighted raw lag products divided by the sample size, as in the public helper. |
 
 **Archive bagging uses future information to set the block length.** Use it only to study the behavior of the old programs. Both modes fit the predictor screen and the bootstrap regressions on completed outcomes. The block length affects which rows are drawn together.
@@ -43,6 +43,6 @@ The two public alternative-target scripts contain the same executable steps. Sel
 - Complete subset regression enumerates only the size it needs. The bootstrap slope tests use centered columns, avoiding repeated matrix inversions. Degenerate samples and unavailable inference are handled explicitly.
 - Each model has its own seeded stream. The calling session’s stream is restored on exit. Tree construction and elastic-net paths can still depend on MATLAB and toolbox versions.
 
-The public scripts are the behavioral reference for archive mode. This project implements the methods in new functions. The old bundle includes work on covariance estimation and automatic block selection credited to Kevin Sheppard and Andrew Patton. The statistical methods and further references are described in Sections 2–3 of the article.
+Archive mode follows the released scripts where available and the 2020 research driver for the AR benchmark. This project implements the methods in new functions. The old bundle includes work on covariance estimation and automatic block selection credited to Kevin Sheppard and Andrew Patton. The statistical methods and further references are described in Sections 2–3 of the article.
 
 [Methods](methods.md) · [Measured results](results.md) · [Study overview](../README.md)

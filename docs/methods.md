@@ -10,7 +10,7 @@ $$
 y_t^{(h)} = \frac{1}{h}\sum_{j=1}^{h} y_{t+j}.
 $$
 
-At origin $t$, fit to the 48 pairs indexed by $s=t-h-47,\ldots,t-h$. Each pair contains $X_s$ and $y_s^{(h)}$. The newest training outcome ends at $t$. Forecast with the current row $X_t$. The rolling mean uses the identical training responses. [windows.m](../+employment/windows.m) and [response.m](../+employment/response.m) define that alignment.
+At origin $t$, fit to the 48 pairs indexed by $s=t-h-47,\ldots,t-h$. Each pair contains $X_s$ and $y_s^{(h)}$. The newest training outcome ends at $t$. Forecast with the current row $X_t$. The rolling mean uses the same 48 training responses. The autoregression uses the last 48 individual monthly observations through $t$ to forecast months $t+1$ through $t+h$. [windows.m](../+employment/windows.m) and [response.m](../+employment/response.m) define that alignment.
 
 | Horizon in months | First origin | First outcome ends | Final origin | Forecasts |
 | ---: | --- | --- | --- | ---: |
@@ -53,7 +53,7 @@ Let $e_t$ denote the actual outcome minus the model forecast and $b_t$ the corre
 
 The paper setting estimates the long-run variance of the centered loss differential with Bartlett weights $1-j/h$ for lags $j=1,\ldots,h-1$. The hard-threshold regressions use the same bandwidth on their slope scores. Undefined ratios or test statistics are `NaN`. A short demonstration is unsuitable for inference.
 
-`Scores` compares each model with the rolling mean. `VsJobs` directly compares the two forests when both are present. It uses their forecast errors on matching dates. [compareTable1.m](../+employment/compareTable1.m) keeps the printed values in the two panels separate.
+`Scores` compares each model with the rolling mean. `VsJobs` directly compares the two forests when both are present. It uses their forecast errors on matching dates. [Explore the national estimates](results.md) or [calculate the comparison from dated errors](results.md#inspect-the-forecasts-behind-a-score).
 
 ## Random draws
 

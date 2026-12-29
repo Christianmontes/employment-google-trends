@@ -1,17 +1,15 @@
-%% Inspect a small rolling forecast
-% Open the repository root in MATLAB. Run employment.fetchData once first.
-% Six forecast origins and 25 trees are a workflow check only.
+%% Does a wider set of search terms help?
+% Run employment.fetchData once from the repository root. Start with two
+% small forests. Each predicts average growth in April through June 2008.
+% A single date illustrates the forecast. Use the full study for accuracy.
 
-trial = run_study(Models=["RF-Google","RF-jobs","CSR-Google"], ...
-    Horizons=[1 3], MaxOrigins=6, Repetitions=25, Verbose=false);
+trial = run_study(Models=["RF-Google","RF-jobs"], Horizons=3, ...
+    MaxOrigins=1, Repetitions=25, Verbose=false);
+f = trial.Forecasts;
+disp(f(:, ["Model","Origin","TargetDate","Forecast","MeanForecast","Actual"]))
 
-disp(trial.Scores(:, ["Model","Horizon","N","R2Percent","Ratio"]))
-disp(trial.VsJobs(:, ["Model","Benchmark","Horizon","Ratio"]))
+%% Which queries did the model select in March?
+% RF-Google screens the search panel using 48 completed responses.
+% RF-jobs always uses the same query. Each model sees the same outcome.
 
-%% Trace the first one-month prediction
-% The target date is one month after the forecast origin. The model
-% receives only outcomes that were complete at the origin.
-
-first = trial.Forecasts(1, ["Origin","TargetDate","Forecast","MeanForecast","Actual"]);
-disp(first)
-disp(trial.Forecasts.Predictors(1))
+disp(split(f.Predictors(f.Model == "RF-Google"), " | "))

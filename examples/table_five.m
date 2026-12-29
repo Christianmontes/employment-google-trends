@@ -1,4 +1,4 @@
-%% Re-estimate the industry comparisons in Table 5
+%% Forecast employment growth across twelve industries
 % Run from the repository root after employment.fetchData. This is a long
 % experiment. For a single sector, set targets to one code, e.g. "MANEMP".
 % Each industry gets a fresh seed and a separate output directory.
@@ -18,5 +18,7 @@ for i = 1:numel(targets)
     rows{i} = employment.compareTable5(result);
 end
 comparison = vertcat(rows{:});
-disp(comparison)
+% Show sector scores and save the complete Table 5 comparison separately.
+estimates = comparison(:, ["Industry","Horizon","N","Rerun"]);
+disp(renamevars(estimates, "Rerun", "R2Percent"))
 writetable(comparison, fullfile(folder, "table-five.csv"))

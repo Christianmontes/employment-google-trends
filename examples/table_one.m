@@ -1,19 +1,25 @@
-%% Re-estimate the national forecasts for Table 1
-% Use the repository root as the working directory. Run employment.fetchData
-% once first. Choose a new output directory for each run to retain past results.
+%% Forecast national employment growth at five horizons
+% Run employment.fetchData once from the repository root. Use a new folder
+% for each full experiment. The eight models produce 4,904 dated forecasts.
 
 folder = fullfile("runs", "table-one");
 study = run_study(OutputFolder=folder);
 
-%% Compare both panels against the printed scores
-% Panel A gaps are percentage points. Panel B gaps are RMSFE ratio units.
+%% How much do the search terms improve the forecasts?
+% R2Percent measures the reduction in squared error over the rolling mean.
+% VsJobs compares the two forests directly. A ratio below one favors the
+% forest that selects from the full Google Trends panel.
 
-comparison = employment.compareTable1(study);
-disp(comparison)
-writetable(comparison, fullfile(folder, "table-one.csv"))
+disp(study.Scores(:, ["Model","Horizon","N","R2Percent","RMSFE"]))
+disp(study.VsJobs(:, ["Horizon","N","Ratio"]))
 
-%% Save a plot of the predictor panels
+%% Plot the two predictor panels for each estimator
 
 chart = employment.plotResults(study, Visible="off");
 exportgraphics(chart, fullfile(folder, "accuracy.png"), Resolution=160)
 close(chart)
+
+%% Save the article comparison alongside the forecasts for reference
+
+comparison = employment.compareTable1(study);
+writetable(comparison, fullfile(folder, "table-one.csv"))

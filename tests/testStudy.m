@@ -67,6 +67,34 @@ function testReproducibleOutputs(testCase)
     verifyEqual(testCase, r.Forecasts.Forecast(mask), single.Forecasts.Forecast, AbsTol=1e-12)
 end
 
+function testARForecastMonth(testCase)
+%TESTARFORECASTMONTH The March 2008 forecast uses growth through March.
+%   Its three monthly predictions cover April, May and June. The dates
+%   below are independent of the rolling-window and response helpers.
+
+    folder = testCase.TestData.Folder;
+    d = employment.readData(folder);
+    growth = d.Targets.Employment_growth;
+    history = growth(d.Dates >= datetime(2004,4,1) & d.Dates <= datetime(2008,3,1));
+    realized = growth(d.Dates >= datetime(2008,4,1) & d.Dates <= datetime(2008,6,1));
+    verifyNumElements(testCase, history, 48)
+    verifyNumElements(testCase, realized, 3)
+
+    modes = ["paper","archive"];
+    criteria = ["BIC","AIC"];
+    for k = 1:numel(modes)
+        r = run_study(DataFolder=folder, Models="AR", Horizons=3, ...
+            Mode=modes(k), MaxOrigins=1, Verbose=false);
+        [months, order] = employment.arPath(history, 3, criteria(k));
+        f = r.Forecasts;
+        verifyEqual(testCase, f.Origin, datetime(2008,3,1))
+        verifyEqual(testCase, f.TargetDate, datetime(2008,6,1))
+        verifyEqual(testCase, f.Actual, mean(realized), AbsTol=1e-12)
+        verifyEqual(testCase, f.Forecast, mean(months), AbsTol=1e-10)
+        verifyEqual(testCase, f.AROrder, order)
+    end
+end
+
 function testAlternativeLevel(testCase)
 %TESTALTERNATIVELEVEL Verify that the UNRATE outcome is the end-of-window level.
 

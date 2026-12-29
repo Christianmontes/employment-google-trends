@@ -1,17 +1,21 @@
 # Running and extending the study
 
-Open the project root in MATLAB. The `+employment` folder is a MATLAB namespace. Add only its parent to the path if you are working elsewhere. No global installation is necessary. To execute the scripts by name, run `addpath(fullfile(pwd,"examples"))` from the root for the current MATLAB session. Then type `quick_start`, `one_origin`, `alternative_targets`, `table_one` or `table_five`.
+Open the repository root in MATLAB. The `+employment` folder is a MATLAB namespace. Add only its parent to the path if you work elsewhere. For scripts, run `addpath(fullfile(pwd,"examples"))` in the project root. Then type `quick_start`, `one_origin`, `alternative_targets`, `table_one` or `table_five`.
 
-## Start small
+## Follow one prediction
 
 ```matlab
 employment.fetchData()
-trial = run_study(Models=["RF-Google","RF-jobs"], ...
-    Horizons=1, MaxOrigins=4, Repetitions=25);
-disp(trial.Forecasts(:, ["Model","Origin","TargetDate","Forecast","Actual"]))
+trial = run_study(Models=["RF-Google","RF-jobs"], Horizons=3, ...
+    MaxOrigins=1, Repetitions=25, Verbose=false);
+f = trial.Forecasts;
+disp(f(:, ["Model","Origin","TargetDate","Forecast","MeanForecast","Actual"]))
+disp(split(f.Predictors(f.Model == "RF-Google"), " | "))
 ```
 
-This tests the workflow. The small sample and 25-tree override make the scores unsuitable for comparison with the article. To see the individual steps, open [one_origin.m](../examples/one_origin.m).
+Read one row from left to right. `Origin` is March 2008. `TargetDate` is June 2008, the final month of the three-month growth average. `Forecast` is the model prediction and `MeanForecast` is the rolling mean. `Actual` is the outcome observed over April–June. The last line prints the queries the model selected for this date.
+
+The [quick example](../examples/quick_start.m) uses just one date and 25 trees. To follow the transformations, selection and estimation steps individually, open [one_origin.m](../examples/one_origin.m). It uses the same dates with complete subset regression and checks the result against `run_study`.
 
 ## Choose an experiment
 
@@ -36,16 +40,16 @@ This tests the workflow. The small sample and 25-tree override make the scores u
 
 The two remaining models are `"RF-jobs"` for the single query and `"AR"` for the autoregression. Every model is compared with the same rolling mean at a given horizon.
 
-## Reproduce the national comparisons
+## Run the national study
 
 ```matlab
 study = run_study(OutputFolder=fullfile("runs","national"));
-tableOne = employment.compareTable1(study);
-disp(tableOne(:, ["Panel","Model","Horizon","Paper","Rerun","Gap"]))
+disp(study.Scores(:, ["Model","Horizon","N","R2Percent","RMSFE"]))
+disp(study.VsJobs(:, ["Horizon","N","Ratio"]))
 employment.plotResults(study);
 ```
 
-Use [table_one.m](../examples/table_one.m) for a version that also saves the comparison and plot. The full run estimates 4,904 dated forecasts. It can take substantial time on a laptop. Use a new directory for each run.
+Use a new directory for each run. The [national example](../examples/table_one.m) writes to `runs/table-one` and also saves the figure and a separate Table 1 comparison. For a smaller experiment, set `Models=["RF-Google","RF-jobs"]` and `Horizons=3`. The [methods guide](methods.md#random-draws) explains how horizon order affects the random draws.
 
 ## Read the output
 
@@ -56,17 +60,34 @@ Use [table_one.m](../examples/table_one.m) for a version that also saves the com
 | `VsJobs` | `vs-jobs.csv` | Direct comparison of `RF-Google` and `RF-jobs`, written only when both are present. |
 | `Settings` | `settings.csv` | Mode, effective settings, seed, target, sample limit and MATLAB version. |
 
-To recompute the comparison or figure later, read the two aggregate files. Preserve text as strings.
+To explore the national results without fitting the models again, load the saved tables. Preserve text as strings.
 
 ```matlab
 folder = fullfile("runs","national");
 saved.Scores = readtable(fullfile(folder,"scores.csv"), TextType="string");
 saved.VsJobs = readtable(fullfile(folder,"vs-jobs.csv"), TextType="string");
-disp(employment.compareTable1(saved))
+saved.Forecasts = readtable(fullfile(folder,"forecasts.csv"), TextType="string");
+disp(saved.Scores(saved.Scores.Model == "RF-Google", ["Horizon","N","R2Percent"]))
 employment.plotResults(saved);
 ```
 
-If the single-query comparison was omitted, use `saved.VsJobs = table();`. A blank numeric diagnostic in a CSV means it does not apply or cannot be estimated. See the [score definitions](methods.md).
+If you ran `table_one`, set `folder = fullfile("runs","table-one")` instead. For runs without the single-query comparison, replace the `vs-jobs.csv` line with `saved.VsJobs = table();`. A blank numeric diagnostic in a CSV means it does not apply or cannot be estimated. See the [score definitions](methods.md).
+
+## When did the forecasts improve?
+
+The following example uses the national output loaded above. It shows the cumulative gain in squared error over the rolling mean for the three-month Google Trends forest.
+
+```matlab
+f = saved.Forecasts;
+pathRows = f(f.Model == "RF-Google" & f.Horizon == 3, :);
+pathRows = sortrows(pathRows, "TargetDate");
+plot(pathRows.TargetDate, pathRows.CSSED, LineWidth=1.5)
+yline(0, ":")
+xlabel("End of forecast period")
+ylabel("Cumulative reduction in squared error")
+```
+
+A rising line means the forest made smaller errors over that stretch. A falling line means the rolling mean did better. A positive final value means the forest improved on the mean over the entire period. The [results page](results.md#inspect-the-forecasts-behind-a-score) also shows how to compare two forests directly. Set `study = saved` to use its example with these files.
 
 ## Change a target
 
@@ -75,7 +96,7 @@ industry = run_study(Target="MANEMP", Models="RF-Google", Horizons=[1 3 6]);
 disp(industry.Scores)
 ```
 
-The same interface works for all [released outcomes](data.md). For a complete industry run, use [table_five.m](../examples/table_five.m). It fits 613 forecasts in each of twelve industries, saves each series separately and compares all 60 out-of-sample R² values with Table 5. Use `employment.compareTable5(industry)` for the manufacturing sample above. Applying additional estimators or horizons to an alternative target is an extension when the article does not report that combination.
+The same interface works for all [released outcomes](data.md). For a complete industry run, use [table_five.m](../examples/table_five.m). It fits 613 forecasts in each of twelve industries, saves each series separately and compares all 60 out-of-sample R² values with Table 5. For published scores, use `employment.compareTable5(industry)` on the manufacturing sample above. Applying additional estimators or horizons to an alternative target is an extension when the article does not report that combination.
 
 ## Tests
 
@@ -86,4 +107,4 @@ assertSuccess(tests)
 
 Core tests use small deterministic samples. Integration tests run when the data are present in `data/` or `EMPLOYMENT_DATA` points to their directory. They never download inputs. Check the incomplete count if you expect the complete suite.
 
-[Study overview](../README.md) · [Results](results.md)
+[Study overview](../README.md) · [Results](results.md) · [Replication note](replication.md)
