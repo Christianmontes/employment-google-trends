@@ -44,6 +44,17 @@ function testReproducibleOutputs(testCase)
     verifySize(testCase, r.Scores, [16 11])
     verifyEqual(testCase, height(r.Forecasts), 32)
     verifyEqual(testCase, height(r.VsJobs), 2)
+
+    % On the same dates the rolling-mean denominator cancels. Panel B
+    % must therefore agree with the two unrounded Panel A forest scores.
+    google = r.Scores(r.Scores.Model == "RF-Google", :);
+    jobs = r.Scores(r.Scores.Model == "RF-jobs", :);
+    verifyEqual(testCase, google.Horizon, r.VsJobs.Horizon)
+    verifyEqual(testCase, jobs.Horizon, r.VsJobs.Horizon)
+    verifyEqual(testCase, google.BenchmarkRMSFE, jobs.BenchmarkRMSFE)
+    implied = sqrt((100 - google.R2Percent) ./ (100 - jobs.R2Percent));
+    verifyEqual(testCase, r.VsJobs.Ratio, implied, AbsTol=1e-12)
+
     verifyTrue(testCase, all(isfinite(r.Forecasts.Forecast)))
     verifyEqual(testCase, r.Forecasts.Origin(1), datetime(2008,1,1))
     verifyEqual(testCase, r.Forecasts.TargetDate(1), datetime(2008,2,1))

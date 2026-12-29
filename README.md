@@ -32,16 +32,11 @@ employment.plotResults(study);
 
 The complete run fits **eight models at five horizons**, covering 613 origin–horizon pairs and 4,904 dated forecasts. It can take over an hour. Pass `OutputFolder=fullfile("runs","national")` to save a new set of CSV files.
 
-## A worked result
+**The Google Trends forest had the lowest forecast error at all five horizons.** Compared with the rolling mean, it reduced squared error by 28.59% one month ahead and 63.00% twelve months ahead. Its five R² scores are within 0.92 percentage points of the article. The largest differences are in the autoregression.
 
-At a one-year horizon, complete subset regression with Google Trends lowered squared forecast error by **52.85%** against the rolling mean in a fresh run. The same estimator with macroeconomic and survey predictors raised it by 79.04%. At a one-month horizon both panels improved on the mean.
+![Out-of-sample R-squared by forecast horizon for Google Trends and macroeconomic predictors, with one panel each for random forest, bagging and complete subset regression.](docs/accuracy.png)
 
-| Out-of-sample R² (%) | 1 month | 3 months | 6 months | 9 months | 12 months |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Google Trends | 24.79 | 46.08 | 47.42 | 55.65 | 52.85 |
-| Macro and surveys | 22.63 | 34.13 | 28.37 | −15.89 | −79.04 |
-
-[Compare these estimates with the article](docs/results.md) and see what the saved forecasts explain about the differences.
+Each panel compares the same method with different predictors. A value above zero means less squared error than the rolling mean. The chart uses fresh estimates with the paper settings. [See the numerical comparison](docs/results.md) for all 45 entries of Table 1, including the forest against the single search term.
 
 ## How a forecast works
 
@@ -71,6 +66,23 @@ Run `help run_study` or `help employment.prepareGoogle` for examples in MATLAB. 
 ```matlab
 tests = runtests("tests");
 assertSuccess(tests)
+```
+
+## Check the industry forecasts
+
+The 12 industry series in Table 5 use the same rolling design. Try one manufacturing forecast first.
+
+```matlab
+trial = run_study(Target="MANEMP", Models="RF-Google", ...
+    Horizons=3, MaxOrigins=1, Repetitions=3);
+disp(trial.Forecasts)
+```
+
+For the **full industry experiment**, run the following from the project root. It requests 7,356 forests, each with 800 trees. The results here cover only the short checks for all 60 industry and horizon combinations.
+
+```matlab
+addpath(fullfile(pwd, "examples"))
+table_five
 ```
 
 ## Scope and citation
